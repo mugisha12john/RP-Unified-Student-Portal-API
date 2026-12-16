@@ -1,0 +1,664 @@
+{
+  "info": {
+    "name": "RP Unified Student Portal API",
+    "description": "Postman collection for the RP Unified Student Portal prototype. Set baseUrl to the API root ending in /api. Login saves the returned JWT into the token collection variable. Use made-up demo data only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.code >= 200 && pm.response.code < 300) {",
+          "  let result;",
+          "  try { result = pm.response.json(); } catch (error) { result = null; }",
+          "  if (result && result.success && result.data && result.data.token) {",
+          "    pm.collectionVariables.set('token', result.data.token);",
+          "  }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    { "key": "serverUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "userId", "value": "1", "type": "string" },
+    { "key": "courseId", "value": "1", "type": "string" },
+    { "key": "enrollmentId", "value": "1", "type": "string" },
+    { "key": "slotId", "value": "1", "type": "string" },
+    { "key": "registrationId", "value": "1", "type": "string" },
+    { "key": "clearanceId", "value": "1", "type": "string" },
+    { "key": "permissionId", "value": "1", "type": "string" },
+    { "key": "entryId", "value": "1", "type": "string" },
+    { "key": "itemId", "value": "1", "type": "string" },
+    { "key": "claimId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{serverUrl}}/health",
+            "description": "Checks that the API and PostgreSQL database are reachable.",
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Successful login stores the JWT in the collection variable token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@rp-demo.test\",\n  \"password\": \"Student123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Login as lecturer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Successful login stores this role token in the collection variable token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lecturer@rp-demo.test\",\n  \"password\": \"Student123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Successful login stores this role token in the collection variable token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@rp-demo.test\",\n  \"password\": \"Student123!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Requires a bearer token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (admin)",
+      "item": [
+        {
+          "name": "List users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/users?page=1&limit=20",
+            "description": "Admin only. Returns a paginated list without password hashes."
+          }
+        },
+        {
+          "name": "Get user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "description": "Admin only."
+          }
+        },
+        {
+          "name": "Create student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users",
+            "description": "Admin only. Student accounts require a registration number.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reg_number\": \"24RP00002\",\n  \"full_name\": \"Demo Student Two\",\n  \"email\": \"student2@rp-demo.test\",\n  \"password\": \"Student123!\",\n  \"role\": \"student\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Update user",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "description": "Admin only. Users cannot change their own role.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Updated Demo User\",\n  \"email\": \"updated@rp-demo.test\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Delete user",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/users/{{userId}}",
+            "description": "Admin only. You cannot delete your own account."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Academics",
+      "item": [
+        {
+          "name": "List courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/courses?page=1&limit=20",
+            "description": "Requires login."
+          }
+        },
+        {
+          "name": "Create course",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/courses",
+            "description": "Admin only. lecturer_id must belong to a lecturer account.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ITLAD701\",\n  \"name\": \"API Development\",\n  \"lecturer_id\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Update course",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/courses/{{courseId}}",
+            "description": "Admin only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"API Development II\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Delete course",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/courses/{{courseId}}",
+            "description": "Admin only."
+          }
+        },
+        {
+          "name": "Enroll student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/enrollments",
+            "description": "Admin only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": 1,\n  \"course_id\": 1,\n  \"academic_year\": \"2026\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Get my enrollments and marks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/enrollments/me?page=1&limit=20",
+            "description": "Student only."
+          }
+        },
+        {
+          "name": "Update marks",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/enrollments/{{enrollmentId}}/marks",
+            "description": "Lecturer assigned to the enrollment's course only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cat_mark\": 24,\n  \"exam_mark\": 61\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Campus services",
+      "item": [
+        {
+          "name": "Get timetable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/timetable?page=1&limit=20",
+            "description": "Requires login."
+          }
+        },
+        {
+          "name": "Create timetable slot",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/timetable",
+            "description": "Admin only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course_id\": 1,\n  \"day\": \"Monday\",\n  \"start_time\": \"09:00\",\n  \"end_time\": \"11:00\",\n  \"room\": \"Lab 2\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Update timetable slot",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/timetable/{{slotId}}",
+            "description": "Admin only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"room\": \"Lab 3\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Delete timetable slot",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/timetable/{{slotId}}",
+            "description": "Admin only."
+          }
+        },
+        {
+          "name": "Get my attendance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/attendance/me?page=1&limit=20",
+            "description": "Student only."
+          }
+        },
+        {
+          "name": "Record attendance",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/attendance",
+            "description": "Lecturer assigned to the enrollment's course only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollment_id\": 1,\n  \"session_date\": \"2026-12-10\",\n  \"status\": \"present\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Get my registrations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registrations/me?page=1&limit=20",
+            "description": "Student only."
+          }
+        },
+        {
+          "name": "Register for academic year",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/registrations",
+            "description": "Student only. The API sets student_id and status.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"academic_year\": \"2026\",\n  \"year_of_study\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Get registration proof",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registrations/{{registrationId}}/proof",
+            "description": "Student owner only."
+          }
+        },
+        {
+          "name": "Get admission letter JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admissions/me/letter",
+            "description": "Student only."
+          }
+        },
+        {
+          "name": "Get my clearances",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/clearances?page=1&limit=20",
+            "description": "Student gets own clearances; admin gets all."
+          }
+        },
+        {
+          "name": "Request clearance",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/clearances",
+            "description": "Student only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"Library\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Review clearance",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/clearances/{{clearanceId}}",
+            "description": "Admin only. Status can be cleared or rejected.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"cleared\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Submit course evaluation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/evaluations/course",
+            "description": "Student only; enrollment must belong to the logged-in student.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollment_id\": 1,\n  \"rating\": 5,\n  \"comment\": \"Clear examples.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Submit practical evaluation",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/evaluations/practical",
+            "description": "Student only; enrollment must belong to the logged-in student.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enrollment_id\": 1,\n  \"session_date\": \"2026-12-10\",\n  \"rating\": 4,\n  \"comment\": \"Useful lab.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Permissions and e-logbook",
+      "item": [
+        {
+          "name": "Get permissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/permissions?page=1&limit=20",
+            "description": "Student gets own requests; lecturer can view all."
+          }
+        },
+        {
+          "name": "Request permission",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/permissions",
+            "description": "Student only. End date must be on or after start date.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Medical appointment\",\n  \"start_date\": \"2026-12-20\",\n  \"end_date\": \"2026-12-20\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Review permission",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/permissions/{{permissionId}}/status",
+            "description": "Lecturer only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Get logbook entries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/logbook?page=1&limit=20",
+            "description": "Student gets own entries; lecturer can view all."
+          }
+        },
+        {
+          "name": "Create logbook entry",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/logbook",
+            "description": "Student only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entry_date\": \"2026-12-10\",\n  \"activity\": \"Configured the lab network.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Update logbook entry",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/logbook/{{entryId}}",
+            "description": "Owner can update pending entries only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entry_date\": \"2026-12-10\",\n  \"activity\": \"Configured and tested the lab network.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Delete logbook entry",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/logbook/{{entryId}}",
+            "description": "Owner can delete pending entries only."
+          }
+        },
+        {
+          "name": "Review logbook entry",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/logbook/{{entryId}}/review",
+            "description": "Lecturer only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"comment\": \"Reviewed.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Add attachment URL",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/logbook/{{entryId}}/attachments",
+            "description": "Student owner only. URL only; the API does not upload files.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_url\": \"https://files.example.test/report.pdf\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lost and found",
+      "item": [
+        {
+          "name": "List items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/items?page=1&limit=20&type=found&status=open",
+            "description": "Requires login. Remove type or status query values to list all items."
+          }
+        },
+        {
+          "name": "Get item",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/items/{{itemId}}",
+            "description": "Requires login."
+          }
+        },
+        {
+          "name": "Report found item",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/items",
+            "description": "Any authenticated user.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Black backpack\",\n  \"description\": \"Small black backpack with a blue tag.\",\n  \"type\": \"found\",\n  \"location\": \"Library entrance\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Update own item",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/items/{{itemId}}",
+            "description": "Reporter only; pending claims prevent edits.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Black backpack\",\n  \"description\": \"Small backpack with a blue tag.\",\n  \"type\": \"found\",\n  \"location\": \"Library desk\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Delete own item",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/items/{{itemId}}",
+            "description": "Reporter only."
+          }
+        },
+        {
+          "name": "Find matching items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/items/{{itemId}}/matches?page=1&limit=20",
+            "description": "Returns open items of the opposite type with a similar title or location."
+          }
+        },
+        {
+          "name": "Claim found item",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/items/{{itemId}}/claims",
+            "description": "Student only. Item must be found, open, and reported by someone else.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proof\": \"My initials are inside the front pocket.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Approve or reject claim",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/claims/{{claimId}}/status",
+            "description": "Admin only. Approval returns the item and rejects its other pending claims in one transaction.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
