@@ -23,11 +23,11 @@ The API listens on `http://localhost:3000`. Health is at `/health`; Swagger UI i
 
 All sample accounts use the password `Student123!`.
 
-| Role | Email |
-| --- | --- |
-| Student | `student@rp-demo.test` |
+| Role     | Email                   |
+| -------- | ----------------------- |
+| Student  | `student@rp-demo.test`  |
 | Lecturer | `lecturer@rp-demo.test` |
-| Admin | `admin@rp-demo.test` |
+| Admin    | `admin@rp-demo.test`    |
 
 Sample accounts, the course `ITLAD701`, and the student enrollment are created by the seed script. They are for local demonstrations only.
 
