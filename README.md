@@ -1,12 +1,19 @@
 # RP Unified Student Portal API
 
-A prototype REST API for Rwanda Polytechnic student records and campus services. It uses made-up sample data and does not connect to live RP systems. Payments and e-learning are outside this MVP.
+A prototype REST API for Rwanda Polytechnic student records and campus services. It brings common student and staff tasks together behind one API because information is otherwise split across separate services and lost-and-found reports lack a shared place. It uses made-up sample data and does not connect to live RP systems. Payments and e-learning are outside this MVP.
+
+## Project documentation
+
+- [Project overview, solution, ERD summary, and architecture](src/docs/project_documentation.md)
+- [Detailed ERD, table explanations, relationships, and constraints](src/docs/ERD.md)
+- [OpenAPI documentation source](src/docs/openapi.ts)
+- [Postman collection](src/docs/RP_Unified_Student_Portal.postman_collection.json)
 
 ## Stack and architecture
 
 Node.js, TypeScript, Express, PostgreSQL, `pg`, Zod, JWT, bcrypt, Helmet, CORS, express-rate-limit, Swagger UI, Jest and Supertest.
 
-Routes call controllers, services and repositories in that order. Controllers handle HTTP, services enforce role and ownership rules, and repositories contain parameterised SQL.
+The API is a layered monolith: **route → controller → service → repository → PostgreSQL**. Routes attach authentication, role checks, and validation. Controllers handle HTTP and JSON responses. Services enforce business rules and ownership. Repositories contain parameterised SQL. PostgreSQL foreign keys, unique constraints, and checks protect stored data.
 
 ## Run locally
 
